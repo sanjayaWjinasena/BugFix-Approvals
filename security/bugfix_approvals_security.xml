@@ -59,10 +59,4 @@
     <field name="name">Sales - Temporary Credit Approvers</field>
     <field name="category_id" ref="module_category_jinasena_approvals"/>
   </record>
-  <record id="group_204_test_sales_2" model="res.groups">
-    <field name="name">TEST - SALES - 2</field>
-  </record>
-  <record id="group_105_test_mo_markasdone" model="res.groups">
-    <field name="name">Test_MO_MarkAsDone</field>
-  </record>
 </odoo>
