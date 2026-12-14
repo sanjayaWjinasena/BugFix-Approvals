@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Bug sheet row 37: approval limits per user, at the end of the Access Rights tab.
+       Only Access Rights administrators see them (users without that right cannot
+       write other users anyway). An amount is hidden while its "Unlimited" box is ticked. -->
+  <record id="view_users_form_approval_limits" model="ir.ui.view">
+    <field name="name">res.users.form.approval.limits</field>
+    <field name="model">res.users</field>
+    <field name="inherit_id" ref="base.view_users_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//page[@name='access_rights']" position="inside">
+        <group string="Approval Limits" name="approval_limits" groups="base.group_erp_manager" invisible="share">
+          <div class="text-muted" colspan="2">
+            Highest document total the user may approve, in the company currency.
+            0 = the user may not approve any document of that type.
+          </div>
+          <group name="approval_limits_sales_purchase">
+            <field name="approval_currency_id" invisible="1"/>
+            <field name="sale_approval_unlimited"/>
+            <field name="sale_approval_limit" invisible="sale_approval_unlimited"/>
+            <field name="purchase_approval_unlimited"/>
+            <field name="purchase_approval_limit" invisible="purchase_approval_unlimited"/>
+          </group>
+          <group name="approval_limits_repair_project">
+            <field name="repair_approval_unlimited"/>
+            <field name="repair_approval_limit" invisible="repair_approval_unlimited"/>
+            <field name="project_approval_unlimited"/>
+            <field name="project_approval_limit" invisible="project_approval_unlimited"/>
+          </group>
+        </group>
+      </xpath>
+    </field>
+  </record>
+</odoo>

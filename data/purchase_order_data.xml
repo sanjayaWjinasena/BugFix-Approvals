@@ -48,7 +48,7 @@
     <field name="name">Purchase Order/button_confirm (Purchase / Jin - PO Approvers: PO Amount &gt; 500,000) (90)</field>
     <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
     <field name="method">button_confirm</field>
-    <field name="active" eval="True"/>
+    <field name="active" eval="False"/>  <!-- 17.0.0.0.16: replaced by the user's PO Approval Limit (row 37) -->
     <field name="group_id" ref="BugFix-Approvals.group_jin_po_approvers_po_amount_2"/>
     <field name="domain">[['amount_total', '&gt;', 500000]]</field>
   </record>
@@ -64,7 +64,7 @@
     <field name="name">Purchase Order/button_approve (Purchase / Jin - PO Approvers: PO Amount &lt;= 500,000) (98)</field>
     <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
     <field name="method">button_approve</field>
-    <field name="active" eval="True"/>
+    <field name="active" eval="False"/>  <!-- 17.0.0.0.16: replaced by the user's PO Approval Limit (row 37) -->
     <field name="group_id" ref="BugFix-Approvals.group_jin_po_approvers_po_amount"/>
   </record>
   <record id="rule_70_purchase_order_button_approve_technical_jin_po_creator_70" model="studio.approval.rule">
@@ -130,7 +130,7 @@
     <field name="name">Purchase Order/button_confirm (Purchase / Jin - PO Approvers: PO Amount &lt;= 500,000) (89)</field>
     <field name="model_id" search="[('model', '=', 'purchase.order')]"/>
     <field name="method">button_confirm</field>
-    <field name="active" eval="True"/>
+    <field name="active" eval="False"/>  <!-- 17.0.0.0.16: replaced by the user's PO Approval Limit (row 37) -->
     <field name="exclusive_user" eval="True"/>
     <field name="group_id" ref="BugFix-Approvals.group_jin_po_approvers_po_amount"/>
     <field name="domain">[['amount_total', '&lt;=', 500000]]</field>
