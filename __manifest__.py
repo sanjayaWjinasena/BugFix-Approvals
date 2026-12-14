@@ -1,6 +1,6 @@
 {
     "name": "Jinasena : Module : Approvals",
-    "version": "17.0.0.0.13",
+    "version": "17.0.0.0.16",
     "summary": "Studio-ported approval rules (75) + supporting security groups (15)",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",
     "category": "Extra Tools",
@@ -26,6 +26,9 @@
         "data/mrp_production_data.xml",
         "data/purchase_order_data.xml",
         "data/sale_order_data.xml",
+        "views/res_users_views.xml",
+        "views/purchase_order_views.xml",
     ],
+    "post_init_hook": "post_init_hook",
     "application": True,
 }
