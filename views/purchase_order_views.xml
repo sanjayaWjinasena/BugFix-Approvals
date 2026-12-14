@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <!-- Bug sheet row 37: Approve Order is shown only to users whose PO Approval Limit
-       covers the PO total (jin_can_approve, computed for the current user). The
+  <!-- Bug sheet row 37: Approve Order is shown only to users who can actually approve
+       the PO: their PO Approval Limit covers the PO total and the company's two-step
+       approval lets them (jin_can_approve, computed for the current user). The
        existing invisible condition is kept and extended with "or not jin_can_approve".
        Priority 100: applied after BugFix-Purchase's customization (priority 95), which
        changes groups / effect / studio_approval of the same button. -->

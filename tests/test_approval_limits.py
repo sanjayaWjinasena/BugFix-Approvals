@@ -153,6 +153,29 @@ class TestApprovalLimits(TransactionCase):
         po.invalidate_recordset(["jin_can_approve"])
         self.assertTrue(po.with_user(other).jin_can_approve)
 
+    def test_po_jin_can_approve_two_step(self):
+        # within the PO limit, but above the company's two-step amount: only a
+        # Purchase Manager can approve, so only a manager sees Approve Order
+        po = self._po(1000.0, datetime(2026, 6, 15, 10))
+        self.user.purchase_approval_unlimited = True
+        self.assertTrue(po.with_user(self.user).jin_can_approve)
+        self.company.write(
+            {"po_double_validation": "two_step", "po_double_validation_amount": 5000.0}
+        )
+        po.invalidate_recordset(["jin_can_approve"])
+        self.assertFalse(po.with_user(self.user).jin_can_approve)
+        self.user.groups_id = [
+            Command.link(self.env.ref("purchase.group_purchase_manager").id)
+        ]
+        po.invalidate_recordset(["jin_can_approve"])
+        self.assertTrue(po.with_user(self.user).jin_can_approve)
+        # a manager still needs a PO limit that covers the total
+        self.user.write(
+            {"purchase_approval_unlimited": False, "purchase_approval_limit": 1000.0}
+        )
+        po.invalidate_recordset(["jin_can_approve"])
+        self.assertFalse(po.with_user(self.user).jin_can_approve)
+
     def test_po_two_step_approval_is_explained(self):
         # within the PO limit, but above the company's two-step amount and not a
         # Purchase Manager: Odoo would skip the order silently

@@ -9,8 +9,10 @@ double-validation check (``_approval_allowed``), so:
 - Confirm Order by a user whose limit does not cover it: the PO goes to
   "To Approve" and the chatter says why; a user with a high enough limit then
   clicks Approve Order.
-- Approve Order is shown only to users whose limit covers the PO total
-  (``jin_can_approve``). Approve Order by a user whose limit does not cover it
+- Approve Order is shown only to users who can actually approve the PO
+  (``jin_can_approve``): their limit covers the PO total AND Odoo's two-step
+  approval lets them (a Purchase Manager, or the PO is below the company's
+  two-step amount). Approve Order by a user whose limit does not cover it
   is refused with a message naming the limit and the PO total.
 - When Odoo's two-step approval (Purchase settings > Order Approval) is what
   stops the user, Confirm Order says so in the chatter and Approve Order is
@@ -29,17 +31,28 @@ class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
     jin_can_approve = fields.Boolean(
-        string="Within My PO Approval Limit",
+        string="I Can Approve",
         compute="_compute_jin_can_approve",
-        help="The PO total, in the company currency at the order date's rate, "
-        "is within the current user's PO Approval Limit.",
+        help="The current user can approve this PO: the PO total, in the company "
+        "currency at the order date's rate, is within their PO Approval Limit, "
+        "and the company's two-step approval (Purchase settings > Order "
+        "Approval) does not require a Purchase Manager they are not.",
     )
 
-    @api.depends("amount_total", "currency_id", "date_order", "company_id")
+    @api.depends(
+        "amount_total",
+        "currency_id",
+        "date_order",
+        "company_id",
+        "company_id.po_double_validation",
+        "company_id.po_double_validation_amount",
+    )
     @api.depends_context("uid")
     def _compute_jin_can_approve(self):
         for order in self:
-            order.jin_can_approve = order._jin_approval_limit_ok()
+            order.jin_can_approve = (
+                order._jin_approval_limit_ok() and not order._jin_two_step_blocks()
+            )
 
     def _jin_approval_amount(self):
         """The PO total in the company currency at the order date's rate."""
