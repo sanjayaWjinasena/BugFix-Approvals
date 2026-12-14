@@ -126,6 +126,55 @@ class TestApprovalLimits(TransactionCase):
         po.with_user(self.user).button_approve()
         self.assertIn(po.state, ("purchase", "done"))
 
+    def test_po_jin_can_approve_per_user(self):
+        # 1,000 JTC in June = 200,000 in the company currency
+        po = self._po(1000.0, datetime(2026, 6, 15, 10))
+        other = self.user.copy(
+            {"name": "Approval Limit Tester 2", "login": "approval_limit_tester_2"}
+        )
+        # limit 0: may approve nothing, so no Approve Order button
+        self.assertFalse(po.with_user(self.user).jin_can_approve)
+        self.user.purchase_approval_limit = 150000.0
+        other.purchase_approval_limit = 250000.0
+        # same PO, different users: computed for the current user
+        self.assertFalse(po.with_user(self.user).jin_can_approve)
+        self.assertTrue(po.with_user(other).jin_can_approve)
+        # the limit is inclusive
+        self.user.purchase_approval_limit = 200000.0
+        po.invalidate_recordset(["jin_can_approve"])
+        self.assertTrue(po.with_user(self.user).jin_can_approve)
+        # the order date's rate: in January the PO is 100,000
+        other.purchase_approval_limit = 120000.0
+        po.date_order = datetime(2026, 1, 15, 10)
+        self.assertTrue(po.with_user(other).jin_can_approve)
+        po.date_order = datetime(2026, 6, 15, 10)
+        self.assertFalse(po.with_user(other).jin_can_approve)
+        other.purchase_approval_unlimited = True
+        po.invalidate_recordset(["jin_can_approve"])
+        self.assertTrue(po.with_user(other).jin_can_approve)
+
+    def test_po_two_step_approval_is_explained(self):
+        # within the PO limit, but above the company's two-step amount and not a
+        # Purchase Manager: Odoo would skip the order silently
+        po = self._po(1000.0, datetime(2026, 6, 15, 10))
+        self.user.purchase_approval_unlimited = True
+        self.company.write(
+            {"po_double_validation": "two_step", "po_double_validation_amount": 5000.0}
+        )
+        po.with_user(self.user).button_confirm()
+        self.assertEqual(po.state, "to approve")
+        self.assertTrue(
+            any("two-step approval amount" in m.body for m in po.message_ids)
+        )
+        with self.assertRaisesRegex(UserError, "needs a Purchase Manager"):
+            po.with_user(self.user).button_approve()
+        self.assertEqual(po.state, "to approve")
+        self.user.groups_id = [
+            Command.link(self.env.ref("purchase.group_purchase_manager").id)
+        ]
+        po.with_user(self.user).button_approve()
+        self.assertIn(po.state, ("purchase", "done"))
+
     def test_so_limit_by_quotation_type(self):
         order = self.env["sale.order"].create(
             {

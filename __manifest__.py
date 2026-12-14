@@ -27,6 +27,7 @@
         "data/purchase_order_data.xml",
         "data/sale_order_data.xml",
         "views/res_users_views.xml",
+        "views/purchase_order_views.xml",
     ],
     "post_init_hook": "post_init_hook",
     "application": True,

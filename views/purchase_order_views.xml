@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Bug sheet row 37: Approve Order is shown only to users whose PO Approval Limit
+       covers the PO total (jin_can_approve, computed for the current user). The
+       existing invisible condition is kept and extended with "or not jin_can_approve".
+       Priority 100: applied after BugFix-Purchase's customization (priority 95), which
+       changes groups / effect / studio_approval of the same button. -->
+  <record id="purchase_order_form_approval_limit" model="ir.ui.view">
+    <field name="name">purchase.order.form.approval.limit</field>
+    <field name="model">purchase.order</field>
+    <field name="inherit_id" ref="purchase.purchase_order_form"/>
+    <field name="priority">100</field>
+    <field name="arch" type="xml">
+      <xpath expr="//button[@name='button_approve']" position="before">
+        <field name="jin_can_approve" invisible="1"/>
+      </xpath>
+      <xpath expr="//button[@name='button_approve']" position="attributes">
+        <attribute name="invisible" add="not jin_can_approve" separator=" or "/>
+      </xpath>
+    </field>
+  </record>
+</odoo>
