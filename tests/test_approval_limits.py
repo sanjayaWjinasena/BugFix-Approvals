@@ -114,8 +114,16 @@ class TestApprovalLimits(TransactionCase):
         self.user.purchase_approval_limit = 150000.0
         self.assertFalse(po.with_user(self.user)._approval_allowed())
         po.write({"state": "to approve"})
-        with self.assertRaisesRegex(UserError, "PO approval limit"):
+        with self.assertRaisesRegex(
+            UserError, "You are not allowed to approve this Purchase Order"
+        ) as err:
             po.with_user(self.user).button_approve()
+        # row 24: PO value in the company currency, the order-currency amount it
+        # came from, and the user's limit
+        message = str(err.exception)
+        self.assertIn("200,000.00", message)
+        self.assertIn("1,000.00", message)
+        self.assertIn("150,000.00", message)
         self.assertEqual(po.state, "to approve")
         # in January the same PO is 100,000: within the limit
         po.date_order = datetime(2026, 1, 15, 10)

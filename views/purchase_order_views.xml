@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <!-- Bug sheet row 37: Approve Order is shown only to users who can actually approve
-       the PO: their PO Approval Limit covers the PO total and the company's two-step
-       approval lets them (jin_can_approve, computed for the current user). The
-       existing invisible condition is kept and extended with "or not jin_can_approve".
-       Priority 100: applied after BugFix-Purchase's customization (priority 95), which
-       changes groups / effect / studio_approval of the same button. -->
+  <!-- Bug sheet row 24 (17.0.0.0.17): Approve Order is shown on every PO waiting for
+       approval again. A user whose PO Approval Limit does not cover the PO gets an
+       error naming the PO value and their limit (purchase_order.py) instead of the
+       button being hidden (row 37 had added "or not jin_can_approve" here).
+       jin_can_approve stays in the form, hidden. Priority 100: applied after
+       BugFix-Purchase's customization (priority 95) of the same button. -->
   <record id="purchase_order_form_approval_limit" model="ir.ui.view">
     <field name="name">purchase.order.form.approval.limit</field>
     <field name="model">purchase.order</field>
@@ -14,9 +14,6 @@
     <field name="arch" type="xml">
       <xpath expr="//button[@name='button_approve']" position="before">
         <field name="jin_can_approve" invisible="1"/>
-      </xpath>
-      <xpath expr="//button[@name='button_approve']" position="attributes">
-        <attribute name="invisible" add="not jin_can_approve" separator=" or "/>
       </xpath>
     </field>
   </record>
