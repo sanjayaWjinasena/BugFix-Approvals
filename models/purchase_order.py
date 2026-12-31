@@ -9,11 +9,12 @@ double-validation check (``_approval_allowed``), so:
 - Confirm Order by a user whose limit does not cover it: the PO goes to
   "To Approve" and the chatter says why; a user with a high enough limit then
   clicks Approve Order.
-- Approve Order is shown only to users who can actually approve the PO
-  (``jin_can_approve``): their limit covers the PO total AND Odoo's two-step
-  approval lets them (a Purchase Manager, or the PO is below the company's
-  two-step amount). Approve Order by a user whose limit does not cover it
-  is refused with a message naming the limit and the PO total.
+- Approve Order is shown on every PO waiting for approval (bug sheet row 24;
+  it used to be hidden from users who could not approve, so they were stuck).
+  Approve Order by a user whose limit does not cover it is refused with
+  "You are not allowed to approve this Purchase Order.", the PO value in LKR
+  (an import PO converted at the order date's rate) and the user's limit.
+  ``jin_can_approve`` still says whether the current user can approve.
 - When Odoo's two-step approval (Purchase settings > Order Approval) is what
   stops the user, Confirm Order says so in the chatter and Approve Order is
   refused with that reason, instead of Odoo doing nothing.
@@ -70,16 +71,36 @@ class PurchaseOrder(models.Model):
             "purchase", self._jin_approval_amount()
         )
 
+    def _jin_not_allowed_message(self):
+        """Bug sheet row 24: the PO value in the company currency (LKR), the
+        user's PO approval limit, and the refusal."""
+        self.ensure_one()
+        company = self.company_id or self.env.company
+        currency = company.currency_id
+        user = self.env.user.sudo()
+        value = format_amount(self.env, self._jin_approval_amount(), currency)
+        if self.currency_id and self.currency_id != currency:
+            # import PO: show the order currency amount it was converted from
+            value = _(
+                "%(value)s (%(original)s at the rate of the order date)",
+                value=value,
+                original=format_amount(self.env, self.amount_total, self.currency_id),
+            )
+        return _(
+            "You are not allowed to approve this Purchase Order.\n\n"
+            "%(order)s value: %(value)s\n"
+            "Your maximum PO approval amount: %(limit)s",
+            order=self.display_name,
+            value=value,
+            limit=format_amount(self.env, user.purchase_approval_limit, currency),
+        )
+
     def _jin_check_approval_limit(self):
         if self.env.su:
             return
         for order in self:
-            self.env.user._jin_check_approval(
-                "purchase",
-                order._jin_approval_amount(),
-                order.company_id or self.env.company,
-                order.display_name,
-            )
+            if not order._jin_approval_limit_ok():
+                raise UserError(order._jin_not_allowed_message())
 
     def _jin_two_step_blocks(self):
         """Whether Odoo's own two-step approval stops the current user (the
